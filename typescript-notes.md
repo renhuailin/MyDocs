@@ -460,7 +460,11 @@ const constants: ReadonlyRecord<string, number> = {
 需要更多特定场景的示例吗？
 
 
-# **Omit helper type**
+# Utility Types
+
+https://www.typescriptlang.org/docs/handbook/utility-types.html
+
+##  **Omit helper type**
 
 很多时候，我们想要创建一个省略某些属性的对象，TypeScript 内置的 Pick 和 Exclude helper 可以完成类似的功能。例如，如果我们想要定义一个没有 location 属性的 Person，可以编写以下内容：
 
@@ -487,6 +491,30 @@ type QuantumPerson = {
 TypeScript 3.5 中，lib.d.ts 内置了一个 `Omit type`，并且可以在任何地方使用，开发者不再需要自己编写。
 
 让每个人都定义自己的 Omit 版本，TypeScript 3.5将在lib.d.ts中包含它自己的版本，可以在任何地方使用。编译器本身将使用此 Omit type 来表示通过泛型上的对象 rest 析构声明创建的 type。
+
+
+
+## `Omit<Type, Keys>`
+
+Constructs a type by picking all properties from `Type` and then removing `Keys` (string literal or union of string literals). The opposite of [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys).
+
+```ts
+interface Todo {
+  title: string;
+  description: string;
+  completed: boolean;
+  createdAt: number;
+}
+ 
+type TodoPreview = Omit<Todo, "description">;
+ 
+const todo: TodoPreview = {
+  title: "Clean room",
+  completed: false,
+  createdAt: 1615544252770,
+};
+```
+
 
 # **改进了联合 type 中的多余属性检查**
 

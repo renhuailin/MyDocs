@@ -225,6 +225,20 @@ $ sudo -u postgres psql
 postgres=# ALTER USER postgres WITH PASSWORD 'your_password';
 ```
 
+连接PG
+```
+$ psql -U postgres
+```
+在debian下会报错： 
+```
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  Peer authentication failed for user "postgres"
+```
+- **peer 认证的逻辑是**：PostgreSQL 会获取您当前**操作系统的登录用户名**，并强制要求它与您要登录的**数据库用户名**完全一致。
+解决方案：使用系统的 postgres 用户身份登录（最安全、标准做法）
+```
+$ sudo -u postgres psql
+```
+
 
 
 ```
@@ -236,9 +250,6 @@ $ psql -h 127.0.0.1 -U postgres
 # 指定编码
 $ psql -U 用户名 -d 数据库名 -h 主机名 -p 端口号 -E 编码名称
 $ psql --username=用户名 --dbname=数据库名 --host=主机名 --port=端口号 --encoding=编码名称
-
-
-
 
 #这就是进入以后的PG的命令行提示符,获取帮助请输入\?
 postgres-# \?
@@ -465,7 +476,9 @@ host  all  all 0.0.0.0/0 md5
 
 编辑它，加入下面的内容，重启postgresql的服务。
 
-
+```
+host    all             all             172.23.0.0/16            scram-sha-256
+```
 ## 用户和角色
 
 ```
@@ -475,6 +488,33 @@ as a user, a group, or both.
 ```
 
 8.1以后的版本，只有角色了，它也是用户、组或是两者都是。
+
+
+### 如何把“所有东西”的所有权都彻底交给 weigong？
+通常我们会用postgres来创建数据库，但是
+
+如果您希望 weigong 成为这个数据库、以及里面所有已有表、未来新表的“绝对主人”（也就是彻底免去权限困扰），您需要以超级用户 postgres 身份连接到 shunshouweigong 数据库，运行以下三行命令：
+
+codeSQL
+
+```
+-- 1. 连接到目标数据库
+\c shunshouweigong
+
+-- 2. 将数据库的 Owner 改为 weigong
+ALTER DATABASE shunshouweigong OWNER TO weigong;
+
+-- 3. 将 public 模式（Schema）的 Owner 改为 weigong
+ALTER SCHEMA public OWNER TO weigong;
+
+-- 4. 核心：将该库下所有由 postgres 创建的已有表、序列等，所有权一键“过户”给 weigong
+REASSIGN OWNED BY postgres TO weigong;
+```
+
+---
+
+
+
 
 
 ## backup and restore
@@ -510,10 +550,14 @@ $ pg_dump  -a -t mytab mydb > db.sql
 PG backup生成的备份文件里不会生成`drop database`这样的命令,如果要恢复到一个已存在的数据库，需要在使用`pg_restore`恢复时指定`--clean`参数。
 ```
 $ pg_restore -U <username> -d <database> --clean  xxxxxx.tar
+
+$ pg_restore -h 127.0.0.1 -U  postgres -d <database> --clean somedb.db.bak
 ```
 
 
 ## 查询
+
+## 关闭分页器
 psql默认使用了分页器（pager），通常是 less 或 more，来显示查询结果，特别是当结果超过一屏时。这在浏览大量数据时很有用，但在你描述的场景下（比如想边看主键边写 DELETE 语句）确实不方便。
 
 有几种方法可以禁止 psql 使用分页器，让结果直接输出到命令行窗口：
@@ -589,6 +633,20 @@ pgloader mysql://<Mysql user>:<password>@<ip or hostname >/<dbname> pgsql://<pg 
 
 
 pgloader mysql://billgates:m!cr0soft@192.168.1.44/mydb pgsql://billgates:m!cr0soft@192.168.1.44/mydb
+```
+
+
+
+# 阿里云PolarDB  PostgreSQL
+
+## 把自建的PostgreSQL的数据导入到PolarDB PostgreSQL数据库中
+
+因为polarDB中没人有postgres这个用户，所以我们要先把自建数据库中的所有的角色导出来。
+
+```
+
+pg_dumpall -U postgres -h localhost -p 5432 -r -f roleinfo.sql
+
 ```
 
 

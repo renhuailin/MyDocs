@@ -438,6 +438,12 @@ $ git branch -r
 $ git checkout -b remoteb origin/remoteb
 ```
 
+删除远程分支
+```
+git push origin -d <branch-name>
+```
+
+
 只显示当前分支，这个一般在和其它工具整合时用到。
 
 ```
@@ -540,8 +546,8 @@ https://www.git-tower.com/learn/git/ebook/cn/command-line/advanced-topics/git-fl
 $ git submodule add http://202.38.164.237/mep-vue/mep-vue-system.git system
 ```
 
-
 当你把一个包含submodule的git仓库clone到本地时，它的submodule是不会自动clone下来的，你需要执行下面的命令来拉取submodule.
+
 You must run two commands from the main project: 
 * `git submodule init` to initialize your local configuration file, and 
 * `git submodule update` to fetch all the data from that project and check out the appropriate commit listed in your superproject:

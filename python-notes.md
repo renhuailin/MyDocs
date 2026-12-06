@@ -353,6 +353,13 @@ https://github.com/greatghoul/notes/blob/master/dev/python/pip.rst
 
 ## UV
 
+### 初始化项目
+
+```
+uv init
+```
+
+
 ### 管理 python 
 
 ```
@@ -410,8 +417,6 @@ uv python install 3.13
 ```
 
 
-
-
 ### Run a script
 
 ```
@@ -423,6 +428,26 @@ uv run example.py
 ```
 uv add -r requirements.txt
 ```
+
+
+
+
+## 常用命令
+
+Creating and working on Python projects, i.e., with a `pyproject.toml`.
+
+- `uv init`: Create a new Python project.
+- `uv add`: Add a dependency to the project.
+- `uv remove`: Remove a dependency from the project.
+- `uv sync`: Sync the project's dependencies with the environment.
+- `uv lock`: Create a lockfile for the project's dependencies.
+- `uv run`: Run a command in the project environment.
+- `uv tree`: View the dependency tree for the project.
+- `uv build`: Build the project into distribution archives.
+- `uv publish`: Publish the project to a package index.
+
+See the [guide on projects](https://docs.astral.sh/uv/guides/projects/) to get started.
+
 
 ### Indexes ，安装源
 
@@ -446,28 +471,6 @@ default = true
 
 
 
-## PDM
-一款高级、功能强大的包管理器。有人称是划时代的包管理器。
-[来了！划时代的 Python 包管理工具 -- PDM](https://zhuanlan.zhihu.com/p/468445226)
-
-一定要好好学习一下。
-``` bash
-pdm init
-pdm add flask
-pdm remove flask
-pdm config pypi.url https://pypi.tuna.tsinghua.edu.cn/simple
-
-
-# python 项目通常是用 requirements.txt 来保存依赖的，可以用下面的命令来把这些依赖导入到 pdm 中。
-pdm import -f requirements requirements.txt
-```
-配置文件
-```toml
-[[tool.pdm.source]]
-name = "private"
-url = "https://pypi.tuna.tsinghua.edu.cn/simple"
-verify_ssl = true
-```
 
 ## Google python style guide
 

@@ -365,6 +365,23 @@ Azure源举例：
 docker pull  dockerhub.azk8s.cn/library/nginx:1.15
 ```
 
+
+
+## 7.4  Daemon configuration  设置代理
+
+```json
+{
+  "proxies" : {
+    "http-proxy" : "http:\/\/192.168.1.208:1087",
+    "no-proxy" : "*.test.example.com,.example.org,127.0.0.0\/8",
+    "https-proxy" : "http:\/\/192.168.1.208:1087"
+  }
+}
+```
+
+设置代理后，就可以拉取官方的镜像了。
+
+
 # 8 Image
 
 ## 8.1 导出导入image

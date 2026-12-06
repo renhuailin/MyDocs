@@ -312,6 +312,9 @@ $ apt-get install docker-engine=1.12.6-0~ubuntu-xenial
 
 `dpkg -i` 安装的包有时会出现依赖没有安装上的问题，可以在运行完`dpkg -i` 后运行`apt-get -f install`来把相关的依赖安装上。
 
+### 查看安装包安装了哪些文件
+dpkg -L imagemagick
+
 ## ffmpeg命令参考
 
 
@@ -359,7 +362,7 @@ ss -anplt
 ## 统计当目录下的所有目录的大小
 
 ```
-$ du -d 1 -hç
+$ du -d 1 -h 
 ```
 
 # 查看配置文件
@@ -461,11 +464,33 @@ http://www.ubuntu.org.cn/download/desktop/create-a-usb-stick-on-ubuntu
 
 ## 用密钥登录
 
-如果你原来的登录方式是用密码，那你可以用这条命令把key文件导入到目标服务器上。
+### 1. 原来用密码，现在改为密钥方式
+首先要生成密钥
+
+```
+ssh-keygen -t rsa -b 4096
+```
+
+- 私钥：`~/.ssh/id_rsa` (需妥善保管)
+- 公钥：`~/.ssh/id_rsa.pub` (需上传到服务器)
+
+ **上传公钥到服务器（客户端）**：  
+使用 `ssh-copy-id` 命令将**公钥**自动配置到服务器：
 ```
 $ ssh-copy-id -i key_file user@host
 ```
 
+如果没有`ssh-copy-id`这个命令，可以手动添加公钥。
+你登录到服务器上，转到`~/.ssh`目录下
+
+```
+$ cd ~/.ssh/
+```
+
+用文本编辑器把上面的公钥添加到`authorized_keys`这个文件里，就可以了。
+
+
+### 2. 本来有私钥，要添加一个新公钥
 如果你本来就已经是用key登录的，现在想添加一个新key，那么首先通过私钥来生成公钥。
 ```
 $ ssh-keygen -y -f /`path_to_key_pair`/`my-key-pair.pem`
@@ -475,14 +500,8 @@ $ ssh-keygen -y -f /`path_to_key_pair`/`my-key-pair.pem`
 ```
 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCC9sDQOvBRYxITn380ZmAQY0ImVWX1PGFhod+i1i0onxRAZ7hwr/Hd9C9VgCSBRvFetJbEwvd8za/XcQkORm6bMCH9qRgixtGQzCLJKNjc4dtuHxJ4Ne12m9i5Q0AqW9ON0H05QwwfrDZZeuxAaiZQJBAUW65hDvUrNxYmfR/093+hcBpV8+0YXYk2yjLN5lzTsg8lw1D47EaSC7aL9HJxLJ9PYUUkp060SfBJbWDGUTskBWg6ETOyIbUmf3C4/8YguiFSJFlt1CIMlF/8sBEUkVLuNOWrxsRSSA5vLopmvg5ayExocG97lO2DultNKx1WnXc1GsJdeUclpWoidmuV
 ```
-然后你登录到服务器上，转到`~/.ssh`目录下
 
-```
-$ cd ~/.ssh/
-```
-
-用文本编辑器把上面的公钥添加到`authorized_keys`这个文件里，就可以了。
-
+添加公钥到服务器，请参考上面。
 
 
 ## SSH  alive interval
@@ -504,6 +523,8 @@ Add this line.
 ServerAliveInterval 60
 ```
 
+
+
 echo "harley ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
 ## ssh x11 forward
@@ -520,7 +541,7 @@ $ ssh -XC -c blowfish-cbc,arcfour xmodulo@remote_host.com
 
 ### 把远程主机的某个端口映射到本地
 
-`ssh -L <local port>:<remote host>:<remote port> <SSH hostname>`
+`ssh -L <local port>:<remote host>:<remote port>  -L <local port>:<remote host>:<remote port>   <SSH hostname>`
 
 ```
 ssh -L 1521:9.111.121.223:1521 root@9.111.121.223
@@ -541,6 +562,20 @@ ssh -i ~/.ssh/<your_ssh_key> -R 8000:127.0.0.1:8000 ubuntu@132.226.6.25
 这样映射的端口只能listen在 127.0.0.1，所以需要通过nginx反向代理才能访问。
 
 这样做会一直开着一个terminal，如果这个terminal挂了，这个连接就断了，根据[这篇blog](https://mpharrigan.com/2016/05/17/background-ssh.html) ,我们可以添加上参数 `-fNT`, 让这个ssh运行在后台，Now you can't ever close the connection!
+
+
+### 使用ngrok映射本地的某个端口映射到外网的域名
+首先登录到dashboard.ngrok.com，然后在左边的菜单里选择“Share Localhost”。
+
+ngrok为自动分配一个域名，这个域名并不会变化，应该是跟账号关联的。
+
+```
+ngrok http 3009 --url https://compel-flyover-caterer.ngrok-free.dev
+```
+
+然后在本地运行上面的命令。就可以了。
+
+
 
 # tmux
 

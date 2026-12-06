@@ -1199,7 +1199,7 @@ When requesting that an argument be formatted with a particular type, you are ac
 # Cargo
 
 
-查看一个包的文档
+### 查看一个包的文档
 ```
 cargo doc --open --package mipidsi
 ```
